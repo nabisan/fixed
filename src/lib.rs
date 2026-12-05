@@ -14,6 +14,8 @@
 
 mod parse;
 mod round;
+#[cfg(feature = "bin_prot")]
+mod wire;
 
 use std::fmt::{self, Write};
 use std::iter::Sum;
