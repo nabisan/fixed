@@ -4,20 +4,20 @@ version = 4
 
 [[package]]
 name = "bin_prot"
-version = "0.1.1"
-source = "git+https://github.com/nabisan/bin_prot?tag=v0.1.1#6e38d080a6c0c9233ef09b192b2500ffae5657a0"
+version = "0.3.0"
+source = "git+https://github.com/nabisan/bin_prot?tag=v0.3.0#6eda142ed0235bb8c1fd30652ac51b1deffb4c18"
 dependencies = [
  "bin_prot_derive",
 ]
 
 [[package]]
 name = "bin_prot_derive"
-version = "0.1.1"
-source = "git+https://github.com/nabisan/bin_prot?tag=v0.1.1#6e38d080a6c0c9233ef09b192b2500ffae5657a0"
+version = "0.3.0"
+source = "git+https://github.com/nabisan/bin_prot?tag=v0.3.0#6eda142ed0235bb8c1fd30652ac51b1deffb4c18"
 
 [[package]]
 name = "fixed"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bin_prot",
 ]

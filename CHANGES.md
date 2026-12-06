@@ -1,6 +1,8 @@
-## Unreleased
+## Release v0.2.0
 
-- `BinIo` for `Fixed<D>` behind feature `bin_prot`, encoded as the raw i64.
+- `BinIo` and `BinShape` for `Fixed<D>` behind feature `bin_prot`, on
+  bin_prot v0.3.0. Encoded as the raw i64; the shape is `int64` annotated
+  `fixed<D>`, so peers disagreeing on decimals fail the digest check.
 
 ## Release v0.1.0
 
