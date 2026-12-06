@@ -90,6 +90,10 @@ impl<const D: u32> Fixed<D> {
         parse::exact(s.as_bytes(), D).map(Self::from_raw)
     }
 
+    pub fn parse_exp(s: &str) -> Result<Self, ParseError> {
+        parse::exact_exp(s.as_bytes(), D).map(Self::from_raw)
+    }
+
     pub fn parse_rounded(s: &str, mode: Rounding) -> Result<Self, ParseError> {
         parse::rounded(s.as_bytes(), D, mode).map(Self::from_raw)
     }

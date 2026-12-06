@@ -17,7 +17,7 @@ source = "git+https://github.com/nabisan/bin_prot?tag=v0.3.0#6eda142ed0235bb8c1f
 
 [[package]]
 name = "fixed"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "bin_prot",
 ]

@@ -144,6 +144,76 @@ pub(crate) fn rounded(s: &[u8], decimals: u32, mode: Rounding) -> Result<i64, Pa
     signed(negative, magnitude + u64::from(away))
 }
 
+fn digits(s: &[u8]) -> usize {
+    s.iter().take_while(|c| c.is_ascii_digit()).count()
+}
+
+pub(crate) fn exact_exp(s: &[u8], decimals: u32) -> Result<i64, ParseError> {
+    if s.is_empty() {
+        return Err(ParseError::Empty);
+    }
+    let negative = s[0] == b'-';
+    let s = if negative || s[0] == b'+' { &s[1..] } else { s };
+    let int = digits(s);
+    if int == 0 {
+        return Err(ParseError::Invalid);
+    }
+    let mut rest = &s[int..];
+    let mut frac: &[u8] = &[];
+    if let Some((b'.', tail)) = rest.split_first() {
+        let n = digits(tail);
+        if n == 0 {
+            return Err(ParseError::Invalid);
+        }
+        (frac, rest) = tail.split_at(n);
+    }
+    let mut exponent: i64 = 0;
+    if let Some((b'e' | b'E', tail)) = rest.split_first() {
+        let (minus, tail) = match tail.split_first() {
+            Some((b'-', t)) => (true, t),
+            Some((b'+', t)) => (false, t),
+            _ => (false, tail),
+        };
+        let n = digits(tail);
+        if n == 0 || n != tail.len() {
+            return Err(ParseError::Invalid);
+        }
+        // Saturate: any exponent past 10^6 already decides the outcome.
+        for &c in tail {
+            exponent = (exponent * 10 + i64::from(c - b'0')).min(1_000_000);
+        }
+        if minus {
+            exponent = -exponent;
+        }
+        rest = &[];
+    }
+    if !rest.is_empty() {
+        return Err(ParseError::Invalid);
+    }
+    let len = |n: usize| i64::try_from(n).expect("input length fits i64");
+    let width = len(int) + exponent + i64::from(decimals);
+    let kept = usize::try_from(width.clamp(0, len(int + frac.len()))).expect("clamped");
+    let (ki, kf) = (kept.min(int), kept.saturating_sub(int));
+    if s[ki..int].iter().chain(&frac[kf..]).any(|&c| c != b'0') {
+        return Err(ParseError::TooManyDecimals);
+    }
+    let mut magnitude: u64 = 0;
+    // 18 digits stay below 2^63, so the checks wait until past that.
+    for &c in s[..ki].iter().chain(&frac[..kf]) {
+        magnitude = if magnitude < 100_000_000_000_000_000 {
+            magnitude * 10 + u64::from(c - b'0')
+        } else {
+            push(magnitude, c - b'0')?
+        };
+    }
+    if magnitude != 0 {
+        for _ in len(kept)..width {
+            magnitude = push(magnitude, 0)?;
+        }
+    }
+    signed(negative, magnitude)
+}
+
 pub(crate) fn scientific(s: &[u8], decimals: u32, mode: Rounding) -> Option<i64> {
     let (negative, s) = match s.split_first() {
         Some((b'-', rest)) => (true, rest),

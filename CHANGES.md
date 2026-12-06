@@ -1,3 +1,9 @@
+## Release v0.3.0
+
+- `parse_exp`: exact parse that also takes an exponent, `1.0e3`,
+  `8.0085e6`, `-9.6e-3`. Same errors as `parse`; digits past the precision
+  must be zero.
+
 ## Release v0.2.0
 
 - `BinIo` and `BinShape` for `Fixed<D>` behind feature `bin_prot`, on
